@@ -11,9 +11,17 @@ const __dirname = path.dirname(__filename);
 const initDb = async () => {
   try {
     const file = "../createTables.sql";
+
+    console.log("Read file");
+
     const queries = fs.readFileSync(path.join(__dirname, file), "utf-8");
+
+    console.log("Extracted Queries");
     await client.connect();
+
+    console.log("Client connected");
     const data = await client.query(queries);
+
     console.log("Query Executed");
     console.log(data);
     client.end();

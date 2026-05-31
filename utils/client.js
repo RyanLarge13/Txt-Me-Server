@@ -7,12 +7,14 @@ const host = process.env.PGHOST;
 const database = process.env.PGDB;
 const user = process.env.PGUSER;
 const password = process.env.PGPASS;
+const port = process.env.PGPORT;
 
 const client = new Pool({
   host,
   database,
   user,
   password,
+  port: port,
   ssl: { rejectUnauthorized: false },
 });
 
