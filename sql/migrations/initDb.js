@@ -11,6 +11,7 @@ const __dirname = path.dirname(__filename);
 const initDb = async () => {
   try {
     const file = "../createTables.sql";
+    let connected = false;
 
     console.log("Read file");
 
@@ -18,16 +19,19 @@ const initDb = async () => {
 
     console.log("Extracted Queries");
     await client.connect();
+    connected = true;
 
     console.log("Client connected");
     const data = await client.query(queries);
 
     console.log("Query Executed");
     console.log(data);
-    client.end();
   } catch (err) {
     console.log(err);
   } finally {
+    if (connected) {
+      await client.end();
+    }
     console.log("Connection closed");
   }
 };

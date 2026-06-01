@@ -26,7 +26,7 @@ export const signUpReg = async (req, res) => {
   if (!phone) {
     return ResHdlr.badReq(
       res,
-      "You must provide a valid phone number to signup."
+      "You must provide a valid phone number to signup.",
     );
   }
   const isValidUsername = Valdtr.valUsername(username);
@@ -36,25 +36,25 @@ export const signUpReg = async (req, res) => {
   if (!isValidUsername) {
     return ResHdlr.badReq(
       res,
-      "The username you entered does not follow our standard. Please provide a valid username with these rules"
+      "The username you entered does not follow our standard. Please provide a valid username with these rules",
     );
   }
   if (!isValidEmail) {
     return ResHdlr.badReq(
       res,
-      "You must provide a valid email address to create an account, this ensures the security of your authentication and effortless experience while using Txt Me"
+      "You must provide a valid email address to create an account, this ensures the security of your authentication and effortless experience while using Txt Me",
     );
   }
   if (!isValidNumber) {
     return ResHdlr.badReq(
       res,
-      "The phone number you entered must be a valid format. We accept two formats (XXX)-XXX-XXXX or XXX-XXX-XXXX do not forget your dashes"
+      "The phone number you entered must be a valid format. We accept two formats (XXX)-XXX-XXXX or XXX-XXX-XXXX do not forget your dashes",
     );
   }
   if (!isValidPassword) {
     return ResHdlr.badReq(
       res,
-      "We take the security of your information, conversations and your other data very seriously and take pride in making sure you are safe, you must enter a password with these rules"
+      "We take the security of your information, conversations and your other data very seriously and take pride in making sure you are safe, you must enter a password with these rules",
     );
   }
 
@@ -69,12 +69,12 @@ export const signUpReg = async (req, res) => {
    SELECT * FROM Users
    WHERE email = $1;
    `,
-        [email]
+        [email],
       );
       if (existingUser.rows.length > 0) {
         return ResHdlr.badReq(
           res,
-          "A user with this email already exists. Are you trying to login? If you have an account already and have forgotten your credentials please click the forgot credentials link below"
+          "A user with this email already exists. Are you trying to login? If you have an account already and have forgotten your credentials please click the forgot credentials link below",
         );
       }
       const hashedPass = await hashPass(password);
@@ -88,14 +88,14 @@ export const signUpReg = async (req, res) => {
    SELECT * FROM Users
    WHERE phoneNumber = $1;
    `,
-        [formattedPhoneNum]
+        [formattedPhoneNum],
       );
       if (existingPhone.rows.length > 0) {
         return ResHdlr.badReq(
           res,
           `The phone number ${phone} is already attached to
     an account on our system. If you are certain this number is yours, please
-    immediately contact support`
+    immediately contact support`,
         );
       }
       try {
@@ -118,13 +118,13 @@ export const signUpReg = async (req, res) => {
             passcodeForEmailVerification,
             expireDateEmail,
             false,
-          ]
+          ],
         );
 
         if (newUser.rows.length < 1) {
           return ResHdlr.srvErr(
             res,
-            "We cannot create a new account at this moment. More than likely there is an important security update on our servers right now. Please try to create a new account later and if the issue persists, contact the developer at"
+            "We cannot create a new account at this moment. More than likely there is an important security update on our servers right now. Please try to create a new account later and if the issue persists, contact the developer at",
           );
         }
 
@@ -137,7 +137,7 @@ export const signUpReg = async (req, res) => {
         });
         const txtSentRes = await sendVerifyTxt(
           "+1" + formattedPhoneNum,
-          passcodeForPhoneVerification
+          passcodeForPhoneVerification,
         );
         const mailer = new Mailer(
           "verifyEmail.html",
@@ -147,7 +147,7 @@ export const signUpReg = async (req, res) => {
             { name: "timeLimit", string: "10" },
             { name: "date", string: hoursMinutesInFuture(10) },
           ],
-          email
+          email,
         );
 
         mailer.sendEmail("Verify Your Email");
@@ -155,7 +155,7 @@ export const signUpReg = async (req, res) => {
         return ResHdlr.sucCreate(
           res,
           "We successfully created your new account. Follow up by confirming your phone number! Welcome to Txt Me, you will receive a text message shortly",
-          { newUser: newUser.rows[0], token: token }
+          { newUser: newUser.rows[0], token: token },
         );
       } catch (err) {
         return ResHdlr.qryErr(res, err);
@@ -168,6 +168,6 @@ export const signUpReg = async (req, res) => {
     console.log(err);
     return ResHdlr.conErr(res, err, "Sign up");
   } finally {
-    clntCon.release();
+    await clntCon.release();
   }
 };

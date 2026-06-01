@@ -1,7 +1,7 @@
 -- DB Schema
 
 CREATE TABLE IF NOT EXISTS Users (
-    userId SERIAL PRIMARY KEY,
+    userId UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username VARCHAR(255) NOT NULL,
     password VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS Users (
 );
 
 CREATE TABLE IF NOT EXISTS Contacts (
-    contactId SERIAL PRIMARY KEY,
+    contactId UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     number VARCHAR(15) NOT NuLL UNIQUE,
@@ -28,12 +28,12 @@ CREATE TABLE IF NOT EXISTS Contacts (
     address VARCHAR(255),
     website VARCHAR(255),
     avatar VARCHAR(255),
-    userId INT NOT NULL,
+    userId UUID NOT NULL,
     FOREIGN KEY (userId) REFERENCES Users(userId)
 );
 
 CREATE TABLE IF NOT EXISTS Messages (
-    messageId SERIAL PRIMARY KEY,
+    messageId UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     message VARCHAR(5000) NOT NULL,
     sent BOOLEAN,
     sentAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -41,8 +41,8 @@ CREATE TABLE IF NOT EXISTS Messages (
     deliveredAt TIMESTAMP,
     read BOOLEAN DEFAULT false,
     readAt TIMESTAMP,
-    fromId INT NOT NULL,
-    toId INT NOT NULL,
+    fromId UUID NOT NULL,
+    toId UUID NOT NULL,
     fromNumber VARCHAR(15) NOT NULL,
     toNumber VARCHAR(15) NOT NULL,
     FOREIGN KEY (fromNumber) REFERENCES Users(phoneNumber),
